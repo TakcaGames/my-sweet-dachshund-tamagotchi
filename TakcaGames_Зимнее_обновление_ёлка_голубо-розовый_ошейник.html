@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Твоя Милая Такса: Тамагочи</title>
+<style>
+  :root {
+    --bg-room: linear-gradient(180deg, #FFF9F2 0%, #FFEFE0 62%, #F3E5D8 62%, #E6D2C1 100%);
+    --bg-day: linear-gradient(180deg, #B3E5FC 0%, #E1F5FE 62%, #C8E6C9 62%, #A5D6A7 100%);
+    --bg-sunset: linear-gradient(180deg, #FFAB91 0%, #FFE0B2 62%, #D7CCC8 62%, #BCAAA4 100%);
+    --bg-night: linear-gradient(180deg, #1A237E 0%, #3949AB 62%, #2E7D32 62%, #1B5E20 100%);
+    --bg-beach: linear-gradient(180deg, #81D4FA 0%, #E1F5FE 52%, #29B6F6 52%, #29B6F6 62%, #FFF59D 62%, #FFE082 100%);
+    --bg-winter: linear-gradient(180deg, #CFD8DC 0%, #ECEFF1 62%, #F5F5F5 62%, #FFFFFF 100%);
+    --font-cute: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', cursive, sans-serif;
+    --font-title: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-cute);
+  }
+  body {
+    margin: 0; padding: 10px;
+    background: linear-gradient(135deg, #FFF5F7 0%, #FFF0E5 100%);
+    color: #4E342E; display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh;
+  }
+
+  #app {
+    width: 100%; max-width: 840px; background: #FFFFFF; border-radius: 28px;
+    overflow: hidden; box-shadow: 0 12px 35px rgba(141, 110, 99, 0.2);
+    border: 4px solid #FFE4E1; display: flex; flex-direction: column;
+  }
+
+  /* Милая верхняя панель */
+  .stats-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    background: #FFF0F3; color: #5D4037; padding: 12px 18px; gap: 10px; font-size: 14px;
+    border-bottom: 2px dashed #FFCCD5;
+  }
+  .stat-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gerda-brand {
+    font-family: var(--font-title);
+    font-style: italic;
+    font-weight: 700;
+    color: #AD1457;
+    font-size: 21px;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 0 #FFFFFF;
+  }
+  .pill {
+    background: #FFF; padding: 5px 12px; border-radius: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); font-weight: 700;
+    display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;
+  }
+  .bar-wrap { width: 65px; height: 9px; background: #FFE4E6; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width 0.3s; }
+  #bar-hunger { background: #FFB74D; width: 85%; }
+  #bar-happy { background: #F06292; width: 95%; }
+  #bar-energy { background: #81C784; width: 90%; }
+
+  /* Сцена */
+  #stage {
+    position: relative; width: 100%; height: 410px; background: var(--bg-room);
+    overflow: hidden; transition: background 1s ease; cursor: pointer;
+  }
+
+  /* Мягкий коврик */
+  #rug {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: 480px; height: 115px; background: rgba(255, 228, 230, 0.75);
+    border: 4px dashed #FDA4AF; border-radius: 50%; pointer-events: none;
+  }
+
+  /* Камин */
+  #fireplace {
+    position: absolute; bottom: 145px; right: 30px; width: 105px; height: 90px;
+    background: #A1887F; border: 5px solid #6D4C41; border-bottom: none; border-radius: 12px 12px 0 0;
+    display: flex; justify-content: center; align-items: flex-end;
+  }
+  .fire {
+    width: 42px; height: 42px; background: radial-gradient(circle, #FFF59D, #FF9800, #F44336);
+    border-radius: 50% 50% 20% 20%; animation: flicker 0.4s infinite alternate;
+  }
+  @keyframes flicker { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.08); opacity: 1; } }
+
+  /* Солнце / Луна и звёзды */
+  #celestial {
+    position: absolute; top: 24px; left: 32px; width: 48px; height: 48px;
+    border-radius: 50%; background: #FFD54F; box-shadow: 0 0 25px #FFB300; transition: all 1s;
+    display: none;
+  }
+  .stars { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; }
+  .star { position: absolute; background: #fff; border-radius: 50%; width: 3px; height: 3px; }
+
+  /* Большая небрежная подушка-трон */
+  #throne {
+    position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+    width: 315px; height: 88px; pointer-events: none;
+  }
+
+  /* Куча цветных носков в самом левом углу */
+  #socks-pile {
+    position: absolute; bottom: 20px; left: 10px; width: 120px; height: 60px; cursor: pointer;
+    transition: transform 0.25s ease; z-index: 5;
+  }
+  #socks-pile:hover { transform: scale(1.08); }
+
+  /* Миска с вкусняшками прямо у кучи носков */
+  #bowl {
+    position: absolute; bottom: 20px; left: 130px; width: 78px; height: 44px; cursor: pointer;
+    transition: transform 0.25s ease; z-index: 6;
+  }
+  #bowl:hover { transform: scale(1.08); }
+
+  /* Плюшевый брелок на красном ремешке справа */
+  #keychain {
+    position: absolute; bottom: 24px; right: 20px; width: 98px; height: 80px; cursor: pointer;
+    transition: transform 0.3s ease; z-index: 5;
+  }
+  #keychain:hover { transform: scale(1.1) rotate(-6deg); }
+
+  /* Контейнер милой Герды */
+  #gerda-wrap {
+    position: absolute; bottom: 60px; left: 52%; transform: translateX(-50%);
+    width: 270px; height: 215px; z-index: 8;
+    transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: center bottom;
+  }
+
+  .breathing { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+
+  .wagging { transform-origin: 50px 128px; animation: wag 0.26s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
+
+  .jumping { animation: jump 0.5s ease; }
+  @keyframes jump { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -65px); } }
+
+  .rolling { animation: roll 0.9s ease-in-out; }
+  @keyframes roll { 0% { transform: translate(-50%, 0) rotate(0deg); } 100% { transform: translate(-50%, 0) rotate(360deg); } }
+
+  /* Сердечки */
+  .heart {
+    position: absolute; pointer-events: none; font-size: 24px;
+    animation: floatUp 1.2s ease-out forwards; z-index: 20;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.7); }
+    100% { opacity: 0; transform: translateY(-75px) scale(1.3); }
+  }
+
+  /* Погода */
+  #weather-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
+  .weather-drop { position: absolute; top: -25px; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(450px) rotate(360deg); } }
+
+  /* Мячик */
+  /* Нарисованная новогодняя ёлочка в стиле самой игры */
+  #winter-tree {
+    position:absolute; left:12px; bottom:78px; z-index:4; display:none;
+    width:122px; height:142px; pointer-events:none;
+    filter:drop-shadow(0 4px 4px rgba(65,95,55,.24));
+  }
+  #winter-tree svg { display:block; width:100%; height:100%; overflow:visible; }
+  @keyframes treeTwinkle { 0%,100% { opacity:.75; } 50% { opacity:1; } }
+  #winter-tree .tree-light { animation:treeTwinkle 1.8s ease-in-out infinite; }
+  #winter-tree .tree-light:nth-of-type(even) { animation-delay:.8s; }
+  #potty-tray {
+    /* Аккуратный отдельный лоток в пастельных тонах */
+    position:absolute; left:222px; bottom:14px; z-index:4; display:flex;
+    align-items:center; justify-content:center; width:104px; height:48px;
+    border:3px solid #C982AC; border-top:5px solid #D996BC;
+    border-radius:12px 12px 19px 19px;
+    background:linear-gradient(180deg,#F9DDEB 0%,#E8BBD9 72%,#DFA9CE 100%);
+    color:#A94F82; box-shadow:0 4px 0 #BD7EA6,0 6px 9px rgba(110,65,90,.18),inset 0 2px 3px rgba(255,255,255,.8);
+    pointer-events:none;
+  }
+  #potty-tray::before {
+    content:""; position:absolute; inset:6px 7px 6px;
+    border:1px solid #E8BBD4; border-radius:8px 8px 13px 13px;
+    background:linear-gradient(180deg,#FFFBFD,#FBEAF3);
+    box-shadow:inset 0 2px 4px rgba(176,110,150,.12);
+  }
+  .tray-paw { position:relative; z-index:1; font-size:21px; line-height:1; transform:translateX(-3px); }
+  .tray-sparkle { position:absolute; z-index:2; top:10px; right:17px; color:#E7A8C5; font-size:12px; line-height:1; }
+  #toy-ball {
+    position: absolute; width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FF80AB, #C2185B);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25); display: none; pointer-events: none; z-index: 10;
+  }
+
+  #toy-ball { width:88px; height:70px; background:none; border-radius:0; box-shadow:none; }
+  #toy-ball svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 3px rgba(70,40,20,.25)); }
+
+  /* Праздничная рамка открытки */
+  #photo-frame {
+    position: absolute; inset: 0; border: 16px solid transparent; pointer-events: none;
+    display: none; justify-content: space-between; flex-direction: column; padding: 10px; z-index: 25;
+  }
+  #photo-frame.active {
+    display: flex;
+    border-image: repeating-linear-gradient(45deg, #FF4081, #FF4081 15px, #FFD740 15px, #FFD740 30px) 16;
+  }
+  .frame-banner {
+    font-family: var(--font-title);
+    font-style: italic;
+    background: rgba(255, 255, 255, 0.95); color: #AD1457; font-weight: bold;
+    text-align: center; padding: 7px 18px; border-radius: 22px; align-self: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 16px; letter-spacing: 0.4px;
+  }
+
+  #toast {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    background: #FFFFFF; color: #AD1457; border: 2px solid #FFB3C1;
+    padding: 8px 20px; border-radius: 24px; font-size: 14.5px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(255, 105, 135, 0.22); letter-spacing: 0.3px;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 30;
+    white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Милая панель управления со всеми командами */
+  .controls {
+    padding: 14px; background: #FFF9FA; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;
+  }
+  .panel {
+    background: #FFFFFF; border: 2px solid #FFE4E6; border-radius: 18px; padding: 11px;
+  }
+  .panel h4 {
+    font-family: var(--font-title);
+    font-style: italic;
+    margin: 0 0 8px 0; font-size: 14px; color: #AD1457;
+    letter-spacing: 0.5px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    background: #FFF; border: 2px solid #FFCCD5; color: #5D4037;
+    padding: 6px 12px; border-radius: 15px; cursor: pointer;
+    font-size: 13.5px; font-weight: 700; transition: all 0.2s ease;
+    box-shadow: 0 2px 0 #FFCCD5; letter-spacing: 0.25px;
+  }
+  button:hover { background: #FFF0F3; transform: translateY(-1px); }
+  button:active { transform: translateY(1px); box-shadow: none; }
+  button.active { background: #FF8FA3; color: #fff; border-color: #FF758F; box-shadow: 0 2px 0 #E05780; }
+  button.special { background: #FFF0F3; border-color: #FF8FA3; color: #AD1457; }
+  input[type="range"] { width: 100%; accent-color: #FF758F; margin-top: 6px; }
+
+  /* Зимние аксессуары и розовый комбинезон */
+  .winter-accessory { display:none; }
+  #acc-pink-suit { display:none; }
+  #acc-snow-hat { display:none; }
+  #acc-winter-scarf { display:none; }
+  #acc-winter-boots { display:none; }
+
+  /* Новые заботливые действия */
+  #bath-foam { position:absolute; inset:12% 18% 18%; display:none; pointer-events:none; z-index:12; font-size:27px; text-align:center; letter-spacing:8px; text-shadow:0 1px 3px white; animation: foamFloat 1.4s ease-in-out infinite alternate; }
+  @keyframes foamFloat { from { transform:translateY(5px); } to { transform:translateY(-7px); } }
+  #gerda-wrap.sleeping { filter: drop-shadow(0 0 9px #b39ddb); }
+  #gerda-wrap.sleeping #eyes-open, #gerda-wrap.sleeping #eyes-happy { display:none !important; }
+  #gerda-wrap.sleeping #eyes-closed { display:block !important; }
+  #eyes-closed { display:none; }
+  #tug-rope { position:absolute; z-index:16; width:112px; height:42px; left:50%; bottom:66px; transform:translateX(-50%) scale(.7); opacity:0; pointer-events:none; transition:opacity .2s; }
+  #tug-rope.show { opacity:1; animation:ropePull .45s ease-in-out 4 alternate; }
+  @keyframes ropePull { from { transform:translateX(-58%) rotate(-7deg); } to { transform:translateX(-42%) rotate(7deg); } }
+  #gerda-wrap.hiding { transition:transform .65s ease, opacity .65s ease; transform:translate(-175px,35px) scale(.62) !important; opacity:.12 !important; }
+  #gerda-wrap.sleeping #gerda-body-group { animation: sleepyBreath 3.8s ease-in-out infinite; }
+  @keyframes sleepyBreath { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(1.025); } }
+  .care-note { margin:7px 0 0; color:#8D6E63; font-size:12px; }
+
+
+  #name-screen {
+    position: fixed; inset: 0; z-index: 9999; display: flex;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(255, 235, 242, 0.96);
+  }
+  #name-card {
+    width: 100%; max-width: 390px; padding: 26px 22px;
+    background: #fff; border: 4px solid #ffc9d8; border-radius: 26px;
+    box-shadow: 0 12px 35px rgba(141, 110, 99, .22); text-align: center;
+  }
+  #name-card h1 { margin: 0 0 10px; color: #AD1457; font-size: 25px; }
+  #name-card p { margin: 0 0 18px; color: #795548; }
+  #dog-name-input {
+    width: 100%; padding: 13px 14px; border: 2px solid #f5b5c8;
+    border-radius: 14px; font-size: 18px; text-align: center;
+    outline: none; user-select: text; background: #fffafd; color: #4E342E;
+  }
+  #start-game-button {
+    margin-top: 14px; width: 100%; border: 0; border-radius: 14px;
+    padding: 13px; background: #ec6d9a; color: white; font-size: 17px;
+    font-weight: 700; cursor: pointer;
+  }
+
+
+  .creation-choice { margin-top: 18px; text-align: left; }
+  .creation-choice h2 { font-size: 16px; color: #9c4770; margin: 13px 0 8px; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .choice-row button {
+    flex: 1 1 44%; min-width: 0; border: 2px solid #f3c4d2;
+    border-radius: 12px; padding: 9px 7px; background: #fff7fa;
+    color: #684653; font-size: 13px; cursor: pointer;
+  }
+  .choice-row button.selected { background: #ffe0eb; border-color: #df6e9a; box-shadow: 0 0 0 2px #f9d1df; }
+  .dog-gender.selected { background: #ffe0eb; border-color: #df6e9a; }
+  #gerda-svg.fluffy #gerda-body-group > path,
+  #gerda-svg.fluffy #gerda-head > path:first-child {
+    stroke-width: 3.8px;
+    filter: drop-shadow(0 0 1px currentColor) drop-shadow(0 0 1px currentColor);
+  }
+
+
+  .extra-panel { background:#fff; border:2px solid #f6d5e0; border-radius:18px; padding:11px; }
+  .extra-panel h4 { margin:0 0 8px; color:#AD1457; font-family:var(--font-title); }
+  #mini-game-layer { position:fixed; inset:0; z-index:10001; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(70,35,55,.48); }
+  #mini-game-card { width:min(440px,100%); background:#fffafd; border:4px solid #ffc9d8; border-radius:24px; padding:22px; text-align:center; box-shadow:0 12px 35px #58304455; }
+  #mini-game-card h2 { color:#AD1457; margin:0 0 10px; }
+  #mini-game-options { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  #mini-game-options button { min-width:90px; }
+  .collar-tag { font-size:8px; }
+  .senior-note { color:#8d6e63; font-size:12px; }
+
+
+  #gerda-svg.fur-cream .fur-tail { fill:#E8D2A9 !important; }
+  #gerda-svg.fur-cream .fur-leg, #gerda-svg.fur-cream .fur-ear { fill:#DCC39A !important; }
+  #gerda-svg.fur-cream .fur-body, #gerda-svg.fur-cream .fur-head, #gerda-svg.fur-cream .fur-neck { fill:#F3E4C8 !important; }
+  #gerda-svg.fur-cream .fur-body-shade { fill:#EAD8B8 !important; }
+  #gerda-svg.fur-cream .fur-highlight { stroke:#F8EBD6 !important; }
+
+
+/* Компактная раскладка для компьютеров: больше помещается на одном экране */
+@media (min-width: 900px) {
+  body { padding: 5px; }
+  #device-notice { padding: 6px 10px !important; margin-bottom: 5px !important; font-size: 12px !important; }
+  #app { max-width: 1040px; border-width: 3px; border-radius: 20px; }
+  .stats-bar { padding: 7px 12px; gap: 6px; font-size: 12px; }
+  .stat-group { gap: 6px; }
+  .gerda-brand { font-size: 18px; }
+  .pill { padding: 3px 8px; gap: 4px; }
+  #stage { height: 310px; }
+  #rug { width: 390px; height: 88px; bottom: 14px; }
+  #fireplace { transform: scale(.82); transform-origin: bottom right; right: 22px; bottom: 115px; }
+  #throne { transform: scale(.86); transform-origin: bottom center; }
+  button { padding: 7px 9px; font-size: 12px; }
+  .btn-row { gap: 6px; margin: 6px 0; }
+  .extra-panel { padding: 8px; border-radius: 14px; }
+  .extra-panel h4 { margin-bottom: 5px; font-size: 14px; }
+  .care-note { font-size: 11px; margin: 5px 0; }
+  .choice-row button { padding: 7px 6px; font-size: 12px; }
+}
+@media (min-width: 1200px) {
+  #stage { height: 285px; }
+  .stats-bar { font-size: 11px; }
+}
+@media (max-width: 480px) {
+  #socks-pile { left: 8px; width: 100px; }
+  #bowl { left: 112px; width: 76px; }
+  #potty-tray { left: auto; right: 8px; width: 76px; height: 44px; bottom: 14px; }
+  .tray-paw { font-size: 19px; }
+  .tray-sparkle { right: 11px; top: 9px; }
+}
+
+</style>
+</head>
+<body>\n
+<div id="device-notice" style="
+  max-width: 840px; width: 100%; margin: 0 auto 10px;
+  padding: 12px 16px; border: 2px solid #f0c5d5; border-radius: 16px;
+  background: #fff4f8; color: #70485a; text-align: center;
+  font-family: 'Trebuchet MS', Arial, sans-serif; font-size: 14px;
+  line-height: 1.45; box-sizing: border-box;">
+  💻 <strong>Важно!</strong> Игра работает только на компьютере (ПК или ноутбуке).
+  На телефонах и планшетах игра не поддерживается.
+</div>
+
+
+<div id="name-screen">
+  <div id="name-card">
+    <div style="font-size:48px; margin-bottom:8px;">🐶🎀</div>
+    <h1>Назови свою таксу!</h1>
+    <p>Как будут звать твою таксу?</p>
+    <input id="dog-name-input" type="text" maxlength="18"
+           placeholder="Например, Герда" value="Герда"
+           autocomplete="off">
+    <div class="creation-choice">
+      <h2>Кто будет твоей таксой? 🐾</h2>
+      <div class="choice-row">
+        <button type="button" class="dog-gender selected" data-gender="female" onclick="chooseDogGender('female', this)">🎀 Девочка</button>
+        <button type="button" class="dog-gender" data-gender="male" onclick="chooseDogGender('male', this)">💙 Мальчик</button>
+      </div>
+      <h2>Выбери цвет шерсти 🎨</h2>
+      <div class="choice-row">
+        <button type="button" class="fur-color selected" data-color="chocolate" onclick="chooseFurColor('chocolate', this)">🍫 Шоколадная</button>
+        <button type="button" class="fur-color" data-color="red" onclick="chooseFurColor('red', this)">🧡 Рыжая</button>
+        <button type="button" class="fur-color" data-color="black" onclick="chooseFurColor('black', this)">🖤 Чёрно-подпалая</button>
+        <button type="button" class="fur-color" data-color="cream" onclick="chooseFurColor('cream', this)">🤍 Кремовая</button>
+      </div>
+      <h2>Выбери возраст таксы 🎂</h2>
+      <div class="choice-row">
+        <button type="button" class="dog-age selected" data-age="puppy" onclick="chooseDogAge('puppy', this)">🐾 Малышка (1 мес. – 1 год)</button>
+        <button type="button" class="dog-age" data-age="adult" onclick="chooseDogAge('adult', this)">🐶 Взрослая (1–6 лет)</button>
+        <button type="button" class="dog-age" data-age="senior" onclick="chooseDogAge('senior', this)">🌷 Пожилая (7–20 лет)</button>
+      </div>
+      <h2>Какая будет шерсть?</h2>
+      <div class="choice-row">
+        <button type="button" class="fur-type selected" data-type="smooth" onclick="chooseFurType('smooth', this)">✨ Гладкая</button>
+        <button type="button" class="fur-type" data-type="fluffy" onclick="chooseFurType('fluffy', this)">☁️ Пушистая</button>
+      </div>
+    </div>
+    <button id="start-game-button" type="button" onclick="startWithDogName()">Начать игру 💗</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="stats-bar">
+    <div class="stat-group">
+      <span>🐾 <span class="gerda-brand" id="dog-name-label">Герда</span></span>
+      <div class="pill" id="dog-age-label">🎂 Возраст: почти 2 года</div>
+      <div class="pill">❤️ Ласки: <span id="pet-count">0</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="pill">🍖 <div class="bar-wrap"><div id="bar-hunger" class="bar-fill"></div></div></div>
+      <div class="pill">😊 <div class="bar-wrap"><div id="bar-happy" class="bar-fill"></div></div></div>
+      <div class="pill">⚡ <div class="bar-wrap"><div id="bar-energy" class="bar-fill"></div></div></div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div id="celestial"></div>
+    <div class="stars" id="stars"></div>
+    <div id="weather-layer"></div>
+    <div id="rug"></div>
+    <div id="winter-tree" aria-label="Нарисованная новогодняя ёлочка">
+      <svg viewBox="0 0 130 150" role="img" aria-hidden="true">
+        <!-- Золотая звезда на верхушке -->
+        <path d="M65 3 L69 14 L81 14 L71 21 L75 33 L65 26 L55 33 L59 21 L49 14 L61 14 Z" fill="#FFD65A" stroke="#E39A32" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="65" cy="18" r="3" fill="#FFF6B5"/>
+        <!-- Ствол и ярусные пушистые ветки -->
+        <path d="M58 127 L58 144 Q65 148 72 144 L72 127 Z" fill="#9A603B" stroke="#704126" stroke-width="2"/>
+        <path d="M65 25 C58 36 49 43 39 52 C45 52 49 51 53 49 C44 61 34 69 23 79 C31 80 38 78 43 76 C33 91 23 100 12 111 C25 114 38 109 47 105 C43 116 38 123 31 130 Q65 140 99 130 C92 123 87 116 83 105 C92 109 105 114 118 111 C107 100 97 91 87 76 C92 78 99 80 107 79 C96 69 86 61 77 49 C81 51 85 52 91 52 C81 43 72 36 65 25 Z" fill="#2E8B57" stroke="#236B45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M65 31 C58 45 47 55 38 65 M65 48 C53 67 41 80 28 91 M65 65 C52 87 42 100 25 113 M65 43 C77 61 90 76 103 88 M65 66 C78 88 89 101 105 113" fill="none" stroke="#57B66D" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <!-- Снежные кончики -->
+        <path d="M39 52 Q45 54 52 49 M23 79 Q34 82 43 76 M12 111 Q31 116 47 105 M91 52 Q84 54 77 49 M107 79 Q96 82 87 76 M118 111 Q99 116 83 105" fill="none" stroke="#D8F3E2" stroke-width="3" stroke-linecap="round"/>
+        <!-- Гирлянда -->
+        <path d="M52 48 Q74 55 51 70 Q37 80 65 87 Q93 94 77 109 Q68 118 50 120" fill="none" stroke="#F7D77B" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Шарики -->
+        <circle cx="53" cy="57" r="5.2" fill="#F48FB1" stroke="#B84D7A" stroke-width="1.2"/>
+        <circle cx="79" cy="69" r="5" fill="#8ED5EF" stroke="#438DAB" stroke-width="1.2"/>
+        <circle cx="38" cy="91" r="5.3" fill="#FFE082" stroke="#D49A2B" stroke-width="1.2"/>
+        <circle cx="91" cy="96" r="5.4" fill="#F48FB1" stroke="#B84D7A" stroke-width="1.2"/>
+        <circle cx="65" cy="111" r="5" fill="#8ED5EF" stroke="#438DAB" stroke-width="1.2"/>
+        <!-- Огни -->
+        <circle class="tree-light" cx="67" cy="43" r="2.2" fill="#FFF8B5"/>
+        <circle class="tree-light" cx="44" cy="72" r="2.1" fill="#FFF8B5"/>
+        <circle class="tree-light" cx="85" cy="83" r="2.2" fill="#FFF8B5"/>
+        <circle class="tree-light" cx="55" cy="99" r="2.1" fill="#FFF8B5"/>
+        <circle class="tree-light" cx="76" cy="122" r="2.2" fill="#FFF8B5"/>
+        <path d="M54 144 Q65 147 76 144" fill="none" stroke="#704126" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div id="potty-tray" aria-label="Красивый розовый лоток"><span class="tray-paw">🐾</span><span class="tray-sparkle">✦</span></div>
+
+    <div id="fireplace"><div class="fire"></div></div>
+
+    <!-- Большая небрежная подушка-трон -->
+    <svg id="throne" viewBox="0 0 320 90">
+      <path d="M22,66 Q6,30 46,25 Q92,10 160,18 Q228,8 274,28 Q314,35 294,68 Q268,88 160,85 Q46,88 22,66 Z" fill="#FF8A65" stroke="#E64A19" stroke-width="2.5"/>
+      <path d="M36,62 Q30,38 70,35 Q160,25 250,35 Q284,40 274,62 Q230,75 160,72 Q70,75 36,62 Z" fill="#FFAB91"/>
+      <path d="M90,32 Q130,52 165,30 M180,32 Q210,55 245,35" stroke="#E64A19" stroke-width="2" fill="none" opacity="0.45"/>
+    </svg>
+
+    <!-- Куча цветных носков в самом углу -->
+    <svg id="socks-pile" viewBox="0 0 130 65" title="Нажми, чтобы Герда взяла носок!">
+      <path d="M12,48 L30,18 L45,26 L30,52 Q20,62 8,55 Z" fill="#F48FB1" stroke="#C2185B" stroke-width="2"/>
+      <path d="M40,52 L68,22 L82,35 L56,58 Q42,64 35,54 Z" fill="#81D4FA" stroke="#0288D1" stroke-width="2"/>
+      <path d="M68,48 L96,26 L108,40 L82,60 Q68,62 63,52 Z" fill="#FFE082" stroke="#F57F17" stroke-width="2"/>
+      <path d="M26,42 L54,39 L56,52 L26,54 Z" fill="#A5D6A7" stroke="#388E3C" stroke-width="2"/>
+    </svg>
+
+    <!-- Миска с лакомствами у кучи носков -->
+    <svg id="bowl" viewBox="0 0 90 50" title="Нажми, чтобы покормить Герду!">
+      <ellipse cx="45" cy="22" rx="32" ry="9" fill="#6D4C41"/>
+      <circle cx="35" cy="20" r="5" fill="#FFE0B2"/>
+      <circle cx="46" cy="19" r="5.5" fill="#FFCC80"/>
+      <circle cx="55" cy="21" r="4.5" fill="#D7CCC8"/>
+      <path d="M12,22 L18,44 Q45,50 72,44 L78,22 Q45,30 12,22 Z" fill="#FF80AB" stroke="#C2185B" stroke-width="2"/>
+      <text x="45" y="38" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Georgia, serif" font-style="italic" id="dog-name-tag">Герда</text>
+    </svg>
+
+    <!-- Плюшевый коричневый брелок с бисером и звездочками -->
+    <svg id="keychain" viewBox="0 0 110 90" title="Нажми, чтобы Герда взяла брелок!">
+      <path d="M10,18 Q50,2 95,18 Q105,45 80,68" fill="none" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+      <rect x="38" y="13" width="8" height="14" rx="3" fill="#CFD8DC" stroke="#607D8B" stroke-width="1.5"/>
+      <g transform="translate(22, 28) rotate(10)">
+        <rect x="8" y="10" width="46" height="18" rx="9" fill="#8D6E63" stroke="#5D4037" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="9" fill="#8D6E63" stroke="#5D4037" stroke-width="1.5"/>
+        <polygon points="8,4 11,-2 15,5" fill="#6D4C41"/>
+        <circle cx="9" cy="10" r="1.5" fill="#111"/>
+        <line x1="18" y1="6" x2="21" y2="23" stroke="#FFEE58" stroke-width="3" stroke-dasharray="2,2"/>
+        <line x1="21" y1="6" x2="24" y2="23" stroke="#FF4081" stroke-width="3" stroke-dasharray="2,2"/>
+        <polygon points="55,14 57,18 61,18 58,21 59,25 55,22 51,25 52,21 49,18 53,18" fill="#CE93D8"/>
+        <polygon points="62,19 64,23 68,23 65,26 66,30 62,27 58,30 59,26 56,23 60,23" fill="#FFF59D"/>
+      </g>
+    </svg>
+
+    <div id="toy-ball"></div>
+    <div id="bath-foam" aria-hidden="true">🫧　🫧　🫧</div>
+    <svg id="tug-rope" viewBox="0 0 140 48" aria-label="Плетёный канатик">
+      <path d="M8 24 C25 2 42 46 59 24 S93 2 110 24 S127 40 132 24" fill="none" stroke="#9A5A2A" stroke-width="13" stroke-linecap="round"/>
+      <path d="M8 24 C25 2 42 46 59 24 S93 2 110 24 S127 40 132 24" fill="none" stroke="#F2C078" stroke-width="4" stroke-dasharray="5 5" stroke-linecap="round"/>
+      <path d="M8 24 C25 2 42 46 59 24 S93 2 110 24 S127 40 132 24" fill="none" stroke="#6D3C20" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Милая векторная такса Герда -->
+    <div id="gerda-wrap">
+      <svg id="gerda-svg" viewBox="0 0 280 220" width="100%" height="100%">
+        <g id="gerda-body-group" class="breathing">
+          <!-- Хвостик -->
+          <path id="gerda-tail" class="wagging fur-tail" d="M50,128 Q16,102 14,80 Q21,76 26,94 Q34,114 54,124 Z" fill="#9E522B" stroke="#5D2E14" stroke-width="2"/>
+
+          <!-- Дальние лапки -->
+          <path class="fur-leg" d="M56,148 L49,185 Q43,192 57,192 L67,188 L69,150 Z" fill="#783B1C"/>
+          <path class="fur-leg" d="M168,150 L165,188 Q158,195 172,195 L182,190 L182,150 Z" fill="#783B1C"/>
+
+          <!-- Туловище рыже-шоколадной таксы -->
+          <path class="fur-body" d="M46,122 Q43,155 76,158 L168,158 Q195,156 198,128 Q196,105 165,108 L78,108 Q51,108 46,122 Z" fill="#AD5B32" stroke="#5D2E14" stroke-width="2.5"/>
+          <path class="fur-body-shade" d="M165,112 Q192,115 194,136 Q188,154 168,154 Z" fill="#C46B3E"/>
+          <path class="fur-highlight" d="M68,114 Q115,110 158,114" stroke="#D47A4C" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.65"/>
+
+          <!-- Костюмчик (скрыт) -->
+          <g id="acc-suit" style="display:none;">
+            <path d="M62,110 L170,110 L166,156 L66,156 Z" fill="#FFE69A" stroke="#E6B94F" stroke-width="2" opacity="0.98"/>
+            <path d="M85,110 L85,156 M115,110 L115,156 M145,110 L145,156" stroke="#FFF8D9" stroke-width="3"/>
+          </g>
+
+          <!-- Зимний розовый костюмчик, похожий на жёлтый -->
+          <g id="acc-pink-suit" style="display:none;">
+            <path d="M62,110 L170,110 L166,156 L66,156 Z" fill="#F7B8D2" stroke="#D96F9F" stroke-width="2" opacity="0.99"/>
+            <path d="M85,110 L85,156 M115,110 L115,156 M145,110 L145,156" stroke="#FFF2F8" stroke-width="3"/>
+            <g transform="translate(115 130)" stroke="#D96F9F" stroke-width="1.1">
+              <ellipse cx="0" cy="-4.2" rx="3.1" ry="4.2" fill="#FFF9FC"/>
+              <ellipse cx="4" cy="-1.3" rx="3.1" ry="4.2" fill="#FFF9FC" transform="rotate(72 4 -1.3)"/>
+              <ellipse cx="2.5" cy="3.4" rx="3.1" ry="4.2" fill="#FFF9FC" transform="rotate(144 2.5 3.4)"/>
+              <ellipse cx="-2.5" cy="3.4" rx="3.1" ry="4.2" fill="#FFF9FC" transform="rotate(216 -2.5 3.4)"/>
+              <ellipse cx="-4" cy="-1.3" rx="3.1" ry="4.2" fill="#FFF9FC" transform="rotate(288 -4 -1.3)"/>
+              <circle cx="0" cy="0" r="2.3" fill="#FFD66B" stroke="#E6A94A"/>
+            </g>
+          </g>
+
+          <!-- Зимняя амуниция -->
+          <g id="acc-winter-scarf" style="display:none;">
+            <path d="M166,108 Q187,119 204,108 L200,123 Q183,135 160,121 Z" fill="#A9DDF0" stroke="#5C9DB8" stroke-width="2"/>
+            <path d="M188,121 L195,151 L207,149 L201,120 Z" fill="#A9DDF0" stroke="#5C9DB8" stroke-width="2"/>
+            <path d="M190,128 L200,130" stroke="#fff" stroke-width="3"/>
+          </g>
+
+          <!-- Костюмчик №2: нежно-голубой комбинезончик -->
+          <g id="acc-suit2" style="display:none;">
+            <path d="M58,111 Q105,104 169,111 L176,151 Q171,160 158,159 L72,159 Q61,157 58,145 Z"
+                  fill="#81D4FA" stroke="#0288D1" stroke-width="2.5"/>
+            <path d="M76,112 L82,103 Q91,98 101,105 L106,113 M139,112 L145,103 Q154,98 163,106 L166,114"
+                  fill="none" stroke="#0288D1" stroke-width="7" stroke-linecap="round"/>
+            <path d="M72,124 Q115,128 168,124" fill="none" stroke="#E1F5FE" stroke-width="3"/>
+            <circle cx="91" cy="117" r="3.5" fill="#FFF59D" stroke="#0288D1" stroke-width="1"/>
+            <circle cx="151" cy="117" r="3.5" fill="#FFF59D" stroke="#0288D1" stroke-width="1"/>
+            <path d="M115,139 l4,-5 l4,5 l-4,5 Z" fill="#FFF59D" stroke="#0288D1" stroke-width="1"/>
+          </g>
+
+          <!-- Ближние лапки -->
+          <path class="fur-leg" d="M68,148 L62,190 Q56,198 72,198 L82,193 L84,148 Z" fill="#AD5B32" stroke="#5D2E14" stroke-width="2"/>
+          <g id="paw-right">
+            <path class="fur-leg" d="M180,148 L178,192 Q172,200 188,200 L198,195 L196,148 Z" fill="#AD5B32" stroke="#5D2E14" stroke-width="2"/>
+          </g>
+
+          <!-- Четыре розовых сапожка: по одному на каждую лапку -->
+          <g id="acc-winter-boots" style="display:none;" stroke-linejoin="round">
+            <g fill="#F5C5DB" stroke="#C56F9C" stroke-width="1.8">
+              <!-- дальняя левая лапка -->
+              <path d="M46 185 Q54 188 63 185 L63 194 Q63 201 54 201 Q45 201 45 194 Z"/>
+              <!-- ближняя левая лапка -->
+              <path d="M62 188 Q72 192 82 188 L82 198 Q82 205 72 205 Q62 205 61 198 Z"/>
+              <!-- дальняя правая лапка -->
+              <path d="M158 188 Q168 191 177 188 L177 197 Q177 204 168 204 Q158 204 157 197 Z"/>
+              <!-- ближняя правая лапка -->
+              <path d="M176 188 Q187 192 198 188 L198 198 Q198 205 187 205 Q176 205 175 198 Z"/>
+            </g>
+            <g fill="none" stroke="#FFF7FB" stroke-width="2.5" stroke-linecap="round">
+              <path d="M46 189 Q54 192 63 189"/>
+              <path d="M62 192 Q72 196 82 192"/>
+              <path d="M158 192 Q168 195 177 192"/>
+              <path d="M176 192 Q187 196 198 192"/>
+            </g>
+            <g fill="#D96F9F">
+              <circle cx="54" cy="196" r="1.7"/>
+              <circle cx="72" cy="200" r="1.7"/>
+              <circle cx="168" cy="199" r="1.7"/>
+              <circle cx="187" cy="200" r="1.7"/>
+            </g>
+          </g>
+
+          <!-- Шея и сменные ошейники -->
+          <path class="fur-neck" d="M165,112 L180,74 L208,82 L196,128 Z" fill="#AD5B32"/>
+          <g id="dog-collar">
+            <g id="dog-collar-red">
+              <path d="M172,96 Q192,106 205,98" stroke="#E53935" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <ellipse cx="195" cy="112" rx="14" ry="8.5" fill="#FFE082" stroke="#F57F17" stroke-width="1.5"/>
+              <text id="collar-name" x="195" y="115" font-size="7.2" font-weight="bold" fill="#4E342E" text-anchor="middle" font-family="Georgia, serif" font-style="italic">Герда</text>
+            </g>
+            <g id="dog-collar-pink" style="display:none;">
+              <!-- Голубая основа с розовой окантовкой -->
+              <path d="M172,96 Q192,106 205,98" stroke="#82CFEA" stroke-width="10" stroke-linecap="round" fill="none"/>
+              <path d="M173,94 Q192,104 204,96" stroke="#F49BC5" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M180,100 Q184,102 188,103 M197,103 Q201,102 204,100" stroke="#FFF8FD" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <ellipse cx="194" cy="112" rx="18" ry="10" fill="#EAF8FF" stroke="#E58CB7" stroke-width="2"/>
+              <path d="M185 112 L190 112 M187.5 109.5 L187.5 114.5 M185.7 110.2 L189.3 113.8 M189.3 110.2 L185.7 113.8" stroke="#E58CB7" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M197 111 C194 108 191 112 194 114 L198 118 L202 114 C205 111 201 108 198 111 L197.5 112 Z" fill="#F49BC5" stroke="#C85C91" stroke-width=".8"/>
+            </g>
+          </g>
+
+          <!-- Шарфик (скрыт) -->
+          <g id="acc-scarf" style="display:none;">
+            <path d="M168,94 Q192,108 208,95 L205,106 Q190,118 166,104 Z" fill="#4DD0E1"/>
+            <path d="M175,104 L165,135 L178,138 L185,106 Z" fill="#00ACC1"/>
+          </g>
+
+          <!-- Милая голова таксы -->
+          <g id="gerda-head">
+            <path class="fur-head" d="M174,78 Q174,43 206,43 Q226,43 233,61 L262,71 Q270,75 266,85 Q260,94 235,93 L205,95 Q177,94 174,78 Z" fill="#AD5B32" stroke="#5D2E14" stroke-width="2.5"/>
+            <!-- Складочки на лбу -->
+            <path d="M198,52 Q205,49 212,52 M200,57 Q206,54 213,57" stroke="#5D2E14" stroke-width="1.5" fill="none" opacity="0.65"/>
+
+            <!-- Румянец на щёчке -->
+            <ellipse cx="228" cy="79" rx="6" ry="3.5" fill="#FF8A80" opacity="0.55"/>
+
+            <!-- Язычок -->
+            <path id="tongue" d="M244,91 Q250,104 256,98 Q260,93 254,89 Z" fill="#FF80AB" stroke="#C2185B" stroke-width="1" style="display:none;"/>
+
+            <!-- Носок в зубах (команда «Возьми носок») -->
+            <g id="held-sock" style="display:none;">
+              <path d="M254,83 L276,96 L267,108 L248,91 Z" fill="#F48FB1" stroke="#C2185B" stroke-width="1.8"/>
+              <path d="M262,88 L272,94" stroke="#FFF" stroke-width="2"/>
+            </g>
+
+            <!-- Брелок в зубах (команда «Возьми брелок») -->
+            <g id="held-keychain" style="display:none;">
+              <rect x="250" y="84" width="24" height="11" rx="5" fill="#8D6E63" stroke="#4E342E" stroke-width="1.5"/>
+              <circle cx="272" cy="89" r="3" fill="#FFF59D"/>
+              <circle cx="266" cy="89" r="3" fill="#CE93D8"/>
+            </g>
+
+            <!-- Шоколадный нос -->
+            <ellipse cx="264" cy="76" rx="7.5" ry="5.5" fill="#3E2723"/>
+            <ellipse cx="262" cy="74" rx="2.8" ry="1.6" fill="#A1887F"/>
+
+            <!-- Большие добрые глазки -->
+            <g id="eyes-open">
+              <circle cx="218" cy="64" r="6.5" fill="#21120B"/>
+              <circle cx="220" cy="62" r="2.2" fill="#FFF"/>
+              <circle cx="216" cy="66" r="1" fill="#FFF"/>
+            </g>
+            <!-- Закрытые глазки во сне -->
+            <g id="eyes-closed">
+              <path d="M211,65 Q218,72 225,65" stroke="#21120B" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- Глаза прищуренные от удовольствия -->
+            <g id="eyes-happy" style="display:none;">
+              <path d="M211,65 Q218,58 225,65" stroke="#21120B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Солнцезащитные очки (скрыты) -->
+            <g id="acc-glasses" style="display:none;">
+              <rect x="210" y="57" width="18" height="12" rx="4" fill="#222" stroke="#FFD54F" stroke-width="1.5"/>
+              <line x1="190" y1="63" x2="210" y2="62" stroke="#FFD54F" stroke-width="2"/>
+            </g>
+
+            <!-- Мягкое длинное ухо -->
+            <path class="fur-ear" d="M188,55 Q171,61 169,96 Q169,117 184,116 Q199,114 199,88 Q199,63 188,55 Z" fill="#8C4320" stroke="#5D2E14" stroke-width="2"/>
+
+            <!-- Бантик (скрыт) -->
+            <g id="acc-bow" style="display:none;" transform="translate(185, 44)">
+              <polygon points="0,0 -10,-7 -10,7" fill="#FF4081"/>
+              <polygon points="0,0 10,-7 10,7" fill="#FF4081"/>
+              <circle cx="0" cy="0" r="3.5" fill="#AD1457"/>
+            </g>
+
+            <!-- Шляпка (скрыта) -->
+            <g id="acc-hat" style="display:none;" transform="translate(202, 42) rotate(-8)">
+              <ellipse cx="0" cy="0" rx="18" ry="4" fill="#5D4037"/>
+              <rect x="-10" y="-14" width="20" height="14" rx="3" fill="#795548"/>
+              <rect x="-10" y="-5" width="20" height="3" fill="#FFCA28"/>
+            </g>
+            <!-- Зимняя шапочка прикреплена к голове, поэтому двигается вместе с ней -->
+            <g id="acc-snow-hat" style="display:none;" transform="translate(-2 -6)">
+              <path d="M190 54 Q188 41 199 31 Q210 22 222 30 Q232 37 233 56 Q211 48 190 54 Z"
+                    fill="#E9F7FF" stroke="#8BBBD1" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M187 53 Q208 45 234 56 L232 62 Q209 53 185 61 Z"
+                    fill="#D8EFF9" stroke="#8BBBD1" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M190 54 Q209 48 231 57" fill="none" stroke="#D96F9F" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="222" cy="29" r="6.5" fill="#FFFFFF" stroke="#8BBBD1" stroke-width="2"/>
+              <circle cx="220" cy="27" r="1.8" fill="#FFFFFF"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Праздничная рамка открытки -->
+    <div id="photo-frame">
+      <div class="frame-banner">🎉 С Днём Рождения, любимая такса! 🎂</div>
+      <div class="frame-banner">Самая любимая такса ❤️</div>
+    </div>
+
+    <div id="toast">Гав! ❤️</div>
+  </div>
+
+  <!-- Все команды и функции -->
+  <div class="controls">
+    <div class="panel">
+      <h4 id="commands-heading">🎓 Все команды Герды</h4>
+      <div class="btn-row">
+        <button onclick="doCommand('sit')">🪑 Сидеть</button>
+        <button onclick="doCommand('paw')">🐾 Дай лапу</button>
+        <button onclick="doCommand('lie')">🛌 Лежать</button>
+        <button onclick="doCommand('roll')">🔄 Кувырок</button>
+        <button class="special" onclick="takeSock()">🧦 Возьми носок</button>
+        <button class="special" onclick="takeKeychain()">🧸 Возьми брелок</button>
+        <button onclick="doAction('bark')">🔊 Голос!</button>
+        <button onclick="doAction('jump')">🦘 Прыжок</button>
+        <button onclick="playFetch()">🎾 Апорт</button>
+        <button onclick="feedGerda()">🍖 Покормить</button>
+        <button class="special" onclick="doCommand('potty')">🚽 Свои делишки</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>🎀 Гардероб милашки</h4>
+      <div class="btn-row">
+        <button onclick="toggleAcc('acc-bow')">🎀 Бантик</button>
+        <button onclick="toggleAcc('acc-hat')">🎩 Шляпка</button>
+        <button onclick="toggleAcc('acc-glasses')">🕶️ Очки</button>
+        <button onclick="toggleAcc('acc-scarf')">🧣 Шарфик</button>
+        <button id="costume-wear-button" onclick="toggleCostume()">👗 Надеть костюм</button>
+        <button onclick="toggleAcc('acc-suit2')">🩵 Костюмчик 2</button>
+        <button onclick="toggleAcc('acc-snow-hat')">❄️ Зимняя шапочка</button>
+        <button onclick="toggleAcc('acc-winter-scarf')">🧣 Тёплый шарфик</button>
+        <button onclick="toggleAcc('acc-winter-boots')">🐾 Сапожки</button>
+        <button id="pink-costume-button" onclick="togglePinkCostume()">🎀 Розовый костюм</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>🏡 Локация и время суток</h4>
+      <div class="btn-row">
+        <button class="active" onclick="setScene('room', this)">🔥 У камина</button>
+        <button onclick="setScene('day', this)">☀️ День</button>
+        <button onclick="setScene('sunset', this)">🌅 Закат</button>
+        <button onclick="setScene('night', this)">🌙 Ночь</button>
+        <button onclick="setScene('beach', this)">🏖️ Пляж</button>
+        <button onclick="setScene('winter', this)">❄️ Зима</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>🌦️ Погода, скорость и открытка</h4>
+      <div class="btn-row">
+        <button class="active" onclick="setWeather('none', this)">Ясно</button>
+        <button onclick="setWeather('rain', this)">🌧️ Дождь</button>
+        <button onclick="setWeather('snow', this)">❄️ Снег</button>
+        <button onclick="setWeather('leaves', this)">🍂 Листья</button>
+        <button onclick="setWeather('butterflies', this)">🦋 Бабочки</button>
+        <button onclick="togglePhotoMode()">📸 Открытка</button>
+      </div>
+      <div style="margin-top:8px; font-size:12.5px; color:#8D6E63; display:flex; align-items:center; gap:8px;">
+        <span>Скорость:</span>
+        <input type="range" min="0.5" max="2.5" step="0.1" value="1" oninput="setSpeed(this.value)">
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 id="care-heading">🛁 Уход за Гердочкой</h4>
+      <div class="btn-row">
+        <button onclick="bathStep('wet')">💦 Намочить</button>
+        <button onclick="bathStep('soap')">🧴 Шампунь и пена</button>
+        <button onclick="bathStep('rinse')">🚿 Смыть пену</button>
+        <button onclick="bathStep('dry')">🧺 Вытереть</button>
+        <button onclick="combGerda()">🪮 Расчесать</button>
+      </div>
+      <p class="care-note" id="clean-status">Чистота Герды: 65% · Пора устроить SPA!</p>
+    </div>
+    <div class="panel">
+      <h4>😴 Отдых и настроение</h4>
+      <div class="btn-row">
+        <button onclick="sleepGerda()">🌙 Поспать</button>
+        <button onclick="wakeGerda()">☀️ Разбудить</button>
+        <button onclick="playHideSeek()">🙈 Найди меня!</button>
+        <button onclick="danceGerda()">💃 Танцы</button>
+        <button onclick="tugGame()">🧸 Перетягивание</button>
+      </div>
+      <p class="care-note" id="mood-status">Настроение: 🥰 Счастливая!</p>
+    </div>
+    <div class="extra-panel">
+      <h4>🎮 Особенные игры</h4>
+      <div class="btn-row">
+        <button onclick="startMiniGame('pairs')">🧩 Найди пару</button>
+        <button onclick="startMiniGame('color')">🎨 Подбери цвет</button>
+        <button onclick="startMiniGame('picture')">🖼️ Собери картинку</button>
+      </div>
+      <p class="care-note">Игры подходят и для пожилой таксы — спокойно, без спешки 💗</p>
+    </div>
+    <div class="extra-panel">
+      <h4>🏡 Комнатка питомца</h4>
+      <div class="btn-row">
+        <button onclick="decorateRoom('pink')">🌸 Розовые обои</button>
+        <button onclick="decorateRoom('blue')">🩵 Голубые обои</button>
+        <button onclick="decorateRoom('cream')">🤍 Кремовые обои</button>
+      </div>
+    </div>
+    <div class="extra-panel">
+      <h4>🚶 Прогулки</h4>
+      <div class="btn-row">
+        <button onclick="goWalk('park')">🌳 Парк</button>
+        <button onclick="goWalk('forest')">🌲 Лес</button>
+        <button onclick="goWalk('beach')">🏖️ Пляж</button>
+        <button onclick="goWalk('garden')">🌷 Сад</button>
+      </div>
+    </div>
+    <div class="extra-panel">
+      <h4>🐾 Забота и коллекции</h4>
+      <div class="btn-row">
+        <button onclick="openCollarChooser()">🎀 Выбрать ошейник</button>
+        <button onclick="visitVet()">🩺 Ветеринар</button>
+        <button onclick="showToys()">🧸 Игрушки</button>
+        <button onclick="savePhotoMemory()">📸 В фотоальбом</button>
+        <button onclick="birthdayParty()">🎂 День рождения</button>
+      </div>
+    </div>
+    <div class="extra-panel" id="taxotone-shop">
+      <h4>🛍️ Магазин за ТаксоТоны</h4>
+      <p class="care-note">Покупай вкусняшки и вещи для своей таксы! 💗</p>
+      <p class="care-note">💰 Твой баланс: <strong><span id="shop-wallet">20</span> ТаксоТонов</strong></p>
+      <div class="btn-row">
+        <button onclick="buyShopItem('bones')">🦴 Набор косточек — 4</button>
+        <button onclick="buyShopItem('collar')">🩵🎀 Голубо-розовый ошейник со снежинкой и косточкой — 10</button>
+        <button onclick="buyShopItem('costume')">👗 Костюм — 20</button>
+        <button onclick="buyShopItem('fetch')">🧸 Игрушка для апорта — 5</button>
+        <button onclick="buyShopItem('winterSet')">❄️ Зимняя амуниция — 12</button>
+        <button onclick="buyShopItem('snowDecor')">✨ Зимние украшения — 6</button>
+        <button onclick="buyShopItem('pinkCostume')">🎀 Розовый костюм — 20</button>
+      </div>
+      <p class="care-note" id="shop-inventory">🎒 Покупки появятся здесь.</p>
+    </div>
+    <div class="extra-panel" id="pet-inventory-panel">
+      <h4>🎒 Инвентарь питомца</h4>
+      <p class="care-note">Здесь хранятся все купленные товары и игрушки.</p>
+      <div id="pet-inventory-items" class="btn-row"><span>Пока пусто — загляни в магазин! 💗</span></div>
+    </div>
+    <div class="extra-panel">
+      <h4>⚙️ Настройки и ТаксоТоны</h4>
+      <p class="care-note">💰 Баланс: <strong><span id="taxotones">20</span> ТаксоТонов</strong> · Характер: <strong id="personality-label">Ласковый</strong></p>
+      <div class="btn-row">
+        <button onclick="choosePersonality('Ласковый')">🥰 Ласковый</button>
+        <button onclick="choosePersonality('Игривый')">🎾 Игривый</button>
+        <button onclick="choosePersonality('Спокойный')">🌙 Спокойный</button>
+        <button onclick="toggleMusic()">🎵 Музыка вкл./выкл.</button>
+        <button onclick="newGame()">🆕 Новая игра</button>
+      </div>
+      <p class="care-note" id="save-status">Автосохранение включено 💾</p>
+    </div>
+  </div>
+</div>
+<div id="fetch-choice-layer" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(70,35,55,.48);">
+  <div style="width:min(440px,100%);background:#fffafd;border:4px solid #ffc9d8;border-radius:24px;padding:22px;text-align:center;box-shadow:0 12px 35px #58304455;">
+    <h2 style="color:#AD1457;margin-top:0;">🎾 Выбери игрушку для апорта</h2>
+    <p class="care-note">Какую игрушку принести сегодня?</p>
+    <div id="fetch-choice-options" class="btn-row" style="justify-content:center;"></div>
+    <button onclick="closeFetchChoice()">Отмена</button>
+  </div>
+</div>
+<div id="collar-choice-layer" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:10003;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(70,35,55,.48);">
+  <div style="width:min(440px,100%);background:#fffafd;border:4px solid #ffc9d8;border-radius:24px;padding:22px;text-align:center;box-shadow:0 12px 35px #58304455;">
+    <h2 style="color:#AD1457;margin-top:0;">🎀 Какой ошейник надеть?</h2>
+    <p class="care-note">Выбери украшение для Герды 💗</p>
+    <div class="btn-row" style="justify-content:center;">
+      <button onclick="equipCollar('red')">❤️ Классический красный</button>
+      <button id="pink-collar-choice" onclick="equipCollar('pink')">🩵🎀 Голубо-розовый: снежинка и косточка</button>
+    </div>
+    <p id="pink-collar-lock" class="care-note">🔒 Голубо-розовый ошейник можно купить в магазине за 10 ТаксоТонов.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:8px;">
+      <button onclick="removeCollar()">Снять ошейник</button>
+      <button onclick="closeCollarChooser()">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div id="mini-game-layer" role="dialog" aria-modal="true">
+  <div id="mini-game-card">
+    <h2 id="mini-game-title">Игра</h2>
+    <p id="mini-game-question"></p>
+    <div id="mini-game-options"></div>
+    <p class="care-note" id="mini-game-feedback"></p>
+    <button onclick="closeMiniGame()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+
+  let selectedFurColor = 'chocolate';
+  let selectedFurType = 'smooth';
+  let selectedDogGender = 'female';
+  let selectedDogAge = 'puppy';
+  let currentDogName = 'Герда';
+  let taxotones = 20;
+  let shopInventory = [];
+  let personality = 'Ласковый';
+  let musicOn = false;
+  let collarOn = true;
+  let collarStyle = 'red';
+  let toyCollection = ['Мячик', 'Плетёный канатик', 'Косточка'];
+  let costumeOn = false;
+  let photoAlbum = [];
+  let birthdayCount = 0;
+  let savedCreatedAt = Date.now();
+
+  function chooseDogGender(gender, button) {
+    selectedDogGender = gender;
+    document.querySelectorAll('.dog-gender').forEach(b => b.classList.remove('selected'));
+    button.classList.add('selected');
+  }
+
+  function chooseDogAge(age, button) {
+    selectedDogAge = age;
+    document.querySelectorAll('.dog-age').forEach(b => b.classList.remove('selected'));
+    button.classList.add('selected');
+  }
+
+  function chooseFurColor(color, button) {
+    selectedFurColor = color;
+    document.querySelectorAll('.fur-color').forEach(b => b.classList.remove('selected'));
+    button.classList.add('selected');
+  }
+
+  function chooseFurType(type, button) {
+    selectedFurType = type;
+    document.querySelectorAll('.fur-type').forEach(b => b.classList.remove('selected'));
+    button.classList.add('selected');
+  }
+
+  function applyDogAppearance() {
+    const body = document.getElementById('gerda-body-group');
+    const svg = document.getElementById('gerda-svg');
+    const filters = {
+      chocolate: 'none',
+      red: 'hue-rotate(12deg) saturate(1.25) brightness(1.08)',
+      black: 'brightness(0.58) saturate(0.8)',
+      cream: 'brightness(1.48) saturate(0.48)'
+    };
+    body.style.filter = selectedFurColor === 'cream' ? 'none' : (filters[selectedFurColor] || 'none');
+    svg.classList.toggle('fur-cream', selectedFurColor === 'cream');
+    svg.classList.toggle('fluffy', selectedFurType === 'fluffy');
+  }
+
+  function startWithDogName() {
+    const field = document.getElementById('dog-name-input');
+    const chosenName = (field.value || '').trim().slice(0, 18) || 'Герда';
+    applyDogAppearance();
+    currentDogName = chosenName;
+    document.getElementById('dog-name-label').textContent = chosenName;
+    document.getElementById('collar-name').textContent = chosenName.slice(0,8);
+    updateAgeLabel();
+    document.getElementById('commands-heading').textContent = '🎓 Все команды ' + chosenName;
+    document.getElementById('care-heading').textContent = '🛁 Уход за питомцем: ' + chosenName;
+    updateCleanStatus('65% · Пора устроить SPA!');
+    updateMood();
+    document.getElementById('dog-name-tag').textContent =
+      chosenName.length > 8 ? chosenName.slice(0, 8) : chosenName;
+    document.title = 'Милая такса ' + chosenName;
+    document.getElementById('name-screen').style.display = 'none';
+    const petWord = selectedDogGender === 'female' ? 'красавица' : 'красавчик';
+    showToast('Знакомься! Это ' + chosenName + ' — твой ' + petWord + '! 🐾💗');
+    saveGame();
+  }
+
+
+  let pets = 0;
+  let hunger = 85;
+  let happy = 95;
+  let energy = 90;
+  let photoMode = false;
+  let isBusy = false;
+  let cleanliness = 65;
+  let bathStage = 0;
+  let isSleeping = false;
+
+  const stage = document.getElementById('stage');
+  const gerdaWrap = document.getElementById('gerda-wrap');
+  const toast = document.getElementById('toast');
+
+  let audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === 'bark') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.22);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'purr') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(100, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.28);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+        osc.start(now); osc.stop(now + 0.34);
+      } else if (type === 'eat') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.setValueAtTime(320, now + 0.08);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now); osc.stop(now + 0.2);
+      }
+    } catch (e) {}
+  }
+
+  function showToast(text) {
+    toast.textContent = text;
+    toast.style.opacity = 1;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.style.opacity = 0, 2300);
+  }
+
+  function updateBars() {
+    document.getElementById('bar-hunger').style.width = Math.min(100, Math.max(0, hunger)) + '%';
+    document.getElementById('bar-happy').style.width = Math.min(100, Math.max(0, happy)) + '%';
+    document.getElementById('bar-energy').style.width = Math.min(100, Math.max(0, energy)) + '%';
+    updateMood();
+  }
+
+  function spawnHeart(x, y) {
+    const el = document.createElement('div');
+    el.className = 'heart';
+    el.textContent = '❤️';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  let lastPetTime = 0;
+  function petGerda(e) {
+    const now = Date.now();
+    if (now - lastPetTime < 260) return;
+    lastPetTime = now;
+
+    pets++;
+    document.getElementById('pet-count').textContent = pets;
+    happy = Math.min(100, happy + 2);
+    updateBars();
+    playSound('purr');
+
+    document.getElementById('eyes-open').style.display = 'none';
+    document.getElementById('eyes-happy').style.display = 'block';
+    if (document.getElementById('held-sock').style.display === 'none' &&
+        document.getElementById('held-keychain').style.display === 'none') {
+      document.getElementById('tongue').style.display = 'block';
+    }
+
+    const rect = stage.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || (rect.left + rect.width / 2);
+    const clientY = e.clientY || (e.touches && e.touches[0] && e.touches[0].clientY) || (rect.top + rect.height / 2);
+    spawnHeart(clientX - rect.left, clientY - rect.top);
+
+    clearTimeout(gerdaWrap._petTimer);
+    gerdaWrap._petTimer = setTimeout(() => {
+      document.getElementById('eyes-open').style.display = 'block';
+      document.getElementById('eyes-happy').style.display = 'none';
+      document.getElementById('tongue').style.display = 'none';
+    }, 1000);
+  }
+
+  gerdaWrap.addEventListener('click', petGerda);
+  gerdaWrap.addEventListener('mousemove', (e) => { if (e.buttons === 1) petGerda(e); });
+  gerdaWrap.addEventListener('touchmove', petGerda, { passive: true });
+
+  function resetPose() {
+    gerdaWrap.style.left = '52%';
+    gerdaWrap.style.transform = 'translateX(-50%) scaleX(1) rotate(0deg) scaleY(1)';
+    document.getElementById('paw-right').style.transform = 'rotate(0deg)';
+    document.getElementById('gerda-head').style.transform = 'rotate(0deg)';
+  }
+
+  function clearMouthItems() {
+    document.getElementById('held-sock').style.display = 'none';
+    document.getElementById('held-keychain').style.display = 'none';
+    document.getElementById('tongue').style.display = 'none';
+  }
+
+  function doCommand(cmd) {
+    if (isBusy) return;
+    resetPose();
+    energy = Math.max(10, energy - 4);
+    happy = Math.min(100, happy + 5);
+    updateBars();
+
+    if (cmd === 'sit') {
+      gerdaWrap.style.transform = 'translateX(-50%) rotate(-14deg) translateY(8px)';
+      document.getElementById('gerda-head').style.transform = 'rotate(12deg)';
+      showToast('Умница Герда села! 🪑❤️');
+    } else if (cmd === 'paw') {
+      gerdaWrap.style.transform = 'translateX(-50%) rotate(-8deg)';
+      const paw = document.getElementById('paw-right');
+      paw.style.transformOrigin = '188px 148px';
+      paw.style.transform = 'rotate(-55deg)';
+      showToast('Герда даёт лапку! 🐾');
+    } else if (cmd === 'lie') {
+      gerdaWrap.style.transform = 'translateX(-50%) scaleY(0.75) translateY(38px)';
+      showToast('Герда сладко улеглась 🛌');
+    } else if (cmd === 'potty') {
+      gerdaWrap.style.left = 'clamp(180px, 32%, 300px)';
+      gerdaWrap.style.transform = 'translateX(-50%) scaleX(-1)';
+      showToast(currentDogName + ' подошла к лотку. Молодец! 🐾');
+      happy = Math.min(100, happy + 2);
+      updateBars();
+      setTimeout(() => { resetPose(); showToast('Делишки сделаны! Можно снова играть 💗'); }, 1400);
+    } else if (cmd === 'roll') {
+      gerdaWrap.classList.remove('rolling');
+      void gerdaWrap.offsetWidth;
+      gerdaWrap.classList.add('rolling');
+      playSound('bark');
+      showToast('Оп-ля! Какой милый кувырок! 🔄');
+    }
+  }
+
+  function takeSock() {
+    if (isBusy) return;
+    isBusy = true;
+    resetPose();
+    clearMouthItems();
+    showToast('Герда бежит к куче носков в углу... 🧦');
+
+    gerdaWrap.style.left = '24%';
+    gerdaWrap.style.transform = 'translateX(-50%) scaleX(-1)';
+
+    setTimeout(() => {
+      document.getElementById('held-sock').style.display = 'block';
+      playSound('bark');
+      happy = Math.min(100, happy + 6);
+      updateBars();
+      showToast('Схватила розовый носок и несёт на трон! 🤭❤️');
+      gerdaWrap.style.left = '52%';
+      gerdaWrap.style.transform = 'translateX(-50%) scaleX(1)';
+    }, 850);
+
+    setTimeout(() => { isBusy = false; }, 1600);
+  }
+
+  function takeKeychain() {
+    if (isBusy) return;
+    isBusy = true;
+    resetPose();
+    clearMouthItems();
+    showToast('Герда бежит за любимым брелоком... 🧸');
+
+    gerdaWrap.style.left = '76%';
+
+    setTimeout(() => {
+      document.getElementById('held-keychain').style.display = 'block';
+      playSound('bark');
+      happy = Math.min(100, happy + 6);
+      updateBars();
+      showToast('Своровала брелок со звёздочками! ✨');
+      gerdaWrap.style.left = '52%';
+    }, 850);
+
+    setTimeout(() => { isBusy = false; }, 1600);
+  }
+
+  function doAction(act) {
+    if (act === 'bark') {
+      clearMouthItems();
+      playSound('bark');
+      document.getElementById('tongue').style.display = 'block';
+      showToast('Звонкий гав-гав! 🔊🐾');
+      setTimeout(() => document.getElementById('tongue').style.display = 'none', 550);
+    } else if (act === 'jump') {
+      gerdaWrap.classList.remove('jumping');
+      void gerdaWrap.offsetWidth;
+      gerdaWrap.classList.add('jumping');
+      playSound('bark');
+    }
+  }
+
+  function playFetch() {
+    if (isBusy) return;
+    const layer=document.getElementById('fetch-choice-layer');
+    const options=document.getElementById('fetch-choice-options');
+    options.innerHTML='';
+    const toys=[...new Set(toyCollection)];
+    if(!toys.length){showToast('Сначала купи или добавь игрушку в коллекцию! 🧸');return;}
+    toys.forEach((toy,index)=>{
+      const button=document.createElement('button');
+      button.textContent=toy;
+      button.onclick=()=>{closeFetchChoice();runFetchWithToy(toy);};
+      options.appendChild(button);
+    });
+    layer.style.display='flex';
+  }
+  function closeFetchChoice(){const layer=document.getElementById('fetch-choice-layer');if(layer)layer.style.display='none';}
+  function toyVisualMarkup(toy){
+    const common='width="88" height="70" viewBox="0 0 100 80"';
+    if(/канат/i.test(toy)) return `<svg ${common} aria-label="Плетёный канатик"><defs><linearGradient id="ropeA" x2="0" y2="1"><stop stop-color="#F6D18A"/><stop offset="1" stop-color="#A75D2D"/></linearGradient></defs><path d="M13 40 C23 5 38 75 50 40 S77 5 87 40" fill="none" stroke="#8A4B27" stroke-width="20" stroke-linecap="round"/><path d="M13 40 C23 5 38 75 50 40 S77 5 87 40" fill="none" stroke="#F4C77D" stroke-width="13" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M13 40 C23 5 38 75 50 40 S77 5 87 40" fill="none" stroke="#FFF0C8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><path d="M8 29 L2 18 M8 40 L0 40 M8 51 L2 62 M92 29 L98 18 M92 40 L100 40 M92 51 L98 62" stroke="#A75D2D" stroke-width="5" stroke-linecap="round"/></svg>`;
+    if(/мяч/i.test(toy)) return `<svg ${common} aria-label="Резиновый теннисный мяч"><defs><radialGradient id="ballG" cx="30%" cy="25%"><stop stop-color="#D8FF8C"/><stop offset=".65" stop-color="#9BCB36"/><stop offset="1" stop-color="#5F8F1C"/></radialGradient></defs><circle cx="50" cy="40" r="29" fill="url(#ballG)" stroke="#557D1D" stroke-width="2"/><path d="M29 17 C50 29 50 51 70 63 M71 17 C51 29 50 51 29 63" fill="none" stroke="#F8FFE8" stroke-width="4" stroke-linecap="round"/></svg>`;
+    if(/косточ/i.test(toy)) return `<svg ${common} aria-label="Игрушка-косточка"><path d="M26 27 C8 7 0 27 13 39 C0 53 13 72 29 55 L71 55 C87 72 100 53 87 39 C100 27 87 7 74 27 Z" fill="#F5D7A5" stroke="#B9854B" stroke-width="3"/><path d="M35 39 Q50 31 65 39" fill="none" stroke="#FFF2D8" stroke-width="4" stroke-linecap="round"/></svg>`;
+    return `<svg ${common} aria-label="Мягкая игрушка"><path d="M26 28 Q12 5 7 20 L14 42 Q4 58 25 61 Q49 76 74 61 Q96 57 86 40 L94 20 Q83 6 72 28 Q50 12 26 28Z" fill="#C78A62" stroke="#805035" stroke-width="3"/><circle cx="37" cy="42" r="3" fill="#3E2723"/><circle cx="63" cy="42" r="3" fill="#3E2723"/><ellipse cx="50" cy="51" rx="6" ry="4" fill="#5D4037"/></svg>`;
+  }
+  function runFetchWithToy(toy){
+    if(isBusy)return; isBusy=true; resetPose(); clearMouthItems();
+    const ball=document.getElementById('toy-ball');
+    ball.innerHTML=toyVisualMarkup(toy); ball.style.display='block'; ball.style.left='60px'; ball.style.bottom='180px';
+    showToast('Лови '+toy+' , '+currentDogName+'!');
+    setTimeout(()=>{ball.style.transition='all 0.6s ease-out';ball.style.left=(stage.clientWidth-70)+'px';ball.style.bottom='60px';},50);
+    setTimeout(()=>{gerdaWrap.style.left='76%';playSound('bark');},650);
+    setTimeout(()=>{gerdaWrap.style.left='52%';ball.style.display='none';ball.style.transition='none';ball.textContent='🎾';happy=Math.min(100,happy+10);energy=Math.max(10,energy-6);updateBars();showToast(currentDogName+' принесла '+toy+'! Молодец! 🏆');isBusy=false;saveGame();},1450);
+  }
+
+  function feedGerda() {
+    if (isBusy) return;
+    isBusy = true;
+    resetPose();
+    clearMouthItems();
+    showToast(currentDogName + ' бежит к миске у носков... 🍖');
+
+    gerdaWrap.style.left = '34%';
+    gerdaWrap.style.transform = 'translateX(-50%) scaleX(-1)';
+
+    setTimeout(() => {
+      playSound('eat');
+      hunger = Math.min(100, hunger + 20);
+      energy = Math.min(100, energy + 15);
+      happy = Math.min(100, happy + 5);
+      updateBars();
+      showToast('Хрум-хрум! Вкусные лакомства! 😋');
+    }, 750);
+
+    setTimeout(() => {
+      gerdaWrap.style.left = '52%';
+      gerdaWrap.style.transform = 'translateX(-50%) scaleX(1)';
+      isBusy = false;
+    }, 1700);
+  }
+
+
+  // Уход, сон, настроение и новые мини-игры
+  function updateCleanStatus(details) {
+    const el = document.getElementById('clean-status');
+    if (el) el.textContent = 'Чистота питомца ' + currentDogName + ': ' + details;
+  }
+
+  function updateMood() {
+    const el = document.getElementById('mood-status');
+    if (!el) return;
+    const female = selectedDogGender === 'female';
+    const sleepy = female ? 'Сонная' : 'Сонный';
+    const veryHappy = female ? 'Очень счастливая' : 'Очень счастливый';
+    const cheerful = female ? 'Весёлая' : 'Весёлый';
+    const mood = energy < 25 ? '😴 ' + sleepy : happy > 80 ? '🥰 ' + veryHappy : happy > 50 ? '😊 ' + cheerful : happy > 25 ? '🥺 Хочет внимания' : '😟 Грустит';
+    el.textContent = 'Настроение: ' + mood;
+  }
+  function bathStep(step) {
+    if (isSleeping) { showToast('Тсс... ' + currentDogName + (selectedDogGender === 'female' ? ' спит. Разбудить её?' : ' спит. Разбудить его?') + ' 🌙'); return; }
+    const foam = document.getElementById('bath-foam');
+    if (step === 'wet') { bathStage = 1; foam.style.display = 'none'; showToast('💦 ' + currentDogName + ' аккуратно намокла.'); }
+    else if (step === 'soap') { if (bathStage < 1) { showToast('Сначала намочи ' + currentDogName + '! 💦'); return; } bathStage = 2; foam.style.display = 'block'; showToast('🫧 Пузырьки! Шампунь нежно пенится.'); happy = Math.min(100, happy + 3); }
+    else if (step === 'rinse') { if (bathStage < 2) { showToast('Сначала добавим немного шампуня для ' + currentDogName + '! 🧴'); return; } bathStage = 3; foam.style.display = 'none'; showToast('🚿 Вся пенка смыта!'); }
+    else if (step === 'dry') { if (bathStage < 3) { showToast('Сначала нужно смыть пену!'); return; } bathStage = 0; cleanliness = 100; energy = Math.max(0, energy - 4); happy = Math.min(100, happy + 8); updateCleanStatus(cleanliness + '% · Пушистая и чистенькая!'); showToast('🧺 ' + currentDogName + ' чистая, сухая и пушистая!'); spawnHeart(stage.clientWidth/2, 150); }
+    updateBars();
+  }
+  function combGerda() {
+    if (isSleeping) { showToast(currentDogName + (selectedDogGender === 'female' ? ' сладко спит. Не будем её будить. 😴' : ' сладко спит. Не будем его будить. 😴')); return; }
+    cleanliness = Math.min(100, cleanliness + 12); happy = Math.min(100, happy + 6); energy = Math.max(0, energy - 2);
+    updateCleanStatus(cleanliness + '% · Шёрстка гладенькая!');
+    showToast('🪮 Чик-чик! ' + currentDogName + ' стала ещё пушистее.'); spawnHeart(stage.clientWidth/2, 150); updateBars();
+  }
+  function sleepGerda() {
+    if (isSleeping) { showToast(currentDogName + ' уже видит сладкие сны. 💤'); return; }
+    isSleeping = true; gerdaWrap.classList.add('sleeping'); document.getElementById('bath-foam').style.display='none';
+    showToast('😴 ' + currentDogName + ' свернулась клубочком и засыпает...');
+    energy = Math.min(100, energy + 35); happy = Math.min(100, happy + 3); updateBars();
+  }
+  function wakeGerda() {
+    if (!isSleeping) { showToast('Герда уже бодрствует! 🐾'); return; }
+    isSleeping = false; gerdaWrap.classList.remove('sleeping'); showToast('☀️ Доброе утро, ' + currentDogName + '! Потягушки!'); happy = Math.min(100, happy + 5); updateBars();
+  }
+  function playHideSeek() {
+    if (isSleeping) { showToast('В прятки поиграем, когда Герда проснётся!'); return; }
+    if (energy < 12) { showToast(currentDogName + ' устала. Ей нужен отдых. 😴'); return; }
+    gerdaWrap.classList.add('hiding'); showToast('🙈 ' + currentDogName + (selectedDogGender === 'female' ? ' спряталась! Найди её!' : ' спрятался! Найди его!'));
+    setTimeout(() => {
+      gerdaWrap.classList.remove('hiding');
+      happy=Math.min(100,happy+9); energy=Math.max(0,energy-5); updateBars();
+      showToast('Нашлась! Вот хитрюга! 🐶💗'); spawnHeart(stage.clientWidth/2,140);
+    }, 2200);
+  }
+  function danceGerda() {
+    if (isSleeping) { showToast('Танцы после сна! 😴'); return; }
+    if (energy < 12) { showToast(currentDogName + ' устала. Давай отдохнём.'); return; }
+    gerdaWrap.classList.remove('jumping'); void gerdaWrap.offsetWidth; gerdaWrap.classList.add('jumping');
+    happy=Math.min(100,happy+10); energy=Math.max(0,energy-7); updateBars(); showToast('💃 ' + currentDogName + ' танцует! Какая звёздочка!');
+    setTimeout(()=>gerdaWrap.classList.remove('jumping'),600);
+  }
+  function tugGame() {
+    if (isSleeping) { showToast(currentDogName + ' спит — игрушка подождёт.'); return; }
+    if (energy < 12) { showToast('Сил пока маловато. Пора отдохнуть!'); return; }
+    const rope = document.getElementById('tug-rope');
+    rope.classList.add('show');
+    showToast('🪢 Тяни-и-и! ' + currentDogName + ' тянет плетёный канатик!');
+    happy=Math.min(100,happy+8); energy=Math.max(0,energy-6); updateBars();
+    setTimeout(() => rope.classList.remove('show'), 1900);
+  }
+
+  document.getElementById('socks-pile').addEventListener('click', takeSock);
+  document.getElementById('bowl').addEventListener('click', feedGerda);
+  document.getElementById('keychain').addEventListener('click', takeKeychain);
+  document.addEventListener('click', e => { if(e.target.closest('button')) setTimeout(saveGame, 0); });
+
+  function toggleCostume(){
+    if(!shopInventory.includes('costume')){showToast('Сначала купи костюм в магазине за 20 ТаксоТонов! 💛');return;}
+    costumeOn=!costumeOn;
+    const suit=document.getElementById('acc-suit'); if(suit)suit.style.display=costumeOn?'block':'none';
+    const button=document.getElementById('costume-wear-button'); if(button)button.textContent=costumeOn?'💛 Снять костюм':'👗 Надеть костюм';
+    renderPetInventory(); saveGame(); showToast(costumeOn?'Готово! Нежно-жёлтый костюмчик на питомце! 💛':'Костюмчик аккуратно снят.');
+  }
+  function togglePinkCostume(){
+    if(!shopInventory.includes('pinkCostume')){showToast('Сначала купи розовый костюмчик в зимнем магазине! 🎀');return;}
+    const el=document.getElementById('acc-pink-suit');
+    const on=el.style.display!=='block';
+    el.style.display=on?'block':'none';
+    const b=document.getElementById('pink-costume-button');
+    if(b)b.textContent=on?'🎀 Снять розовый костюм':'🎀 Розовый костюм';
+    saveGame(); showToast(on?'Нежно-розовый костюмчик надет! 💗':'Розовый костюмчик снят.');
+  }
+  function toggleAcc(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 35; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 55 + '%';
+    starsEl.appendChild(s);
+  }
+
+  function setScene(type, btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cel = document.getElementById('celestial');
+    const fp = document.getElementById('fireplace');
+    const tree = document.getElementById('winter-tree');
+    if (tree) tree.style.display = type === 'winter' ? 'block' : 'none';
+    starsEl.style.opacity = 0;
+    fp.style.display = 'none';
+    cel.style.display = 'block';
+
+    if (type === 'room') {
+      stage.style.background = 'var(--bg-room)';
+      cel.style.display = 'none';
+      fp.style.display = 'flex';
+    } else if (type === 'day') {
+      stage.style.background = 'var(--bg-day)';
+      cel.style.background = '#FFD54F';
+      cel.style.boxShadow = '0 0 25px #FFB300';
+    } else if (type === 'sunset') {
+      stage.style.background = 'var(--bg-sunset)';
+      cel.style.background = '#FF7043';
+      cel.style.boxShadow = '0 0 30px #FF8A65';
+    } else if (type === 'night') {
+      stage.style.background = 'var(--bg-night)';
+      cel.style.background = '#F5F5F5';
+      cel.style.boxShadow = '0 0 20px #FFF';
+      starsEl.style.opacity = 1;
+    } else if (type === 'beach') {
+      stage.style.background = 'var(--bg-beach)';
+      cel.style.background = '#FFEE58';
+    } else if (type === 'winter') {
+      stage.style.background = 'var(--bg-winter)';
+      cel.style.background = '#ECEFF1';
+    }
+  }
+
+  function setWeather(type, btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const layer = document.getElementById('weather-layer');
+    layer.innerHTML = '';
+    if (type === 'none') return;
+
+    const icons = { rain: '💧', snow: '❄️', leaves: '🍂', butterflies: '🦋' };
+    for (let i = 0; i < 22; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'weather-drop';
+      drop.textContent = icons[type];
+      drop.style.left = Math.random() * 100 + '%';
+      drop.style.fontSize = (14 + Math.random() * 10) + 'px';
+      drop.style.animationDuration = (2 + Math.random() * 3) + 's';
+      drop.style.animationDelay = (Math.random() * 2) + 's';
+      layer.appendChild(drop);
+    }
+  }
+
+  function setSpeed(val) {
+    document.getElementById('gerda-tail').style.animationDuration = (0.26 / val) + 's';
+    document.getElementById('gerda-body-group').style.animationDuration = (2.4 / val) + 's';
+  }
+
+  function togglePhotoMode() {
+    photoMode = !photoMode;
+    document.getElementById('photo-frame').classList.toggle('active', photoMode);
+    if (photoMode) {
+      showToast('📸 Открытка готова! Сделайте скриншот экрана.');
+    }
+  }
+
+
+  // Дополнительные функции игры и автосохранение
+  function updateAgeLabel() {
+    const labels = { puppy:'🐾 Малышка · 1 мес. – 1 год', adult:'🐶 Взрослая · 1–6 лет', senior:'🌷 Пожилая · 7–20 лет' };
+    const el=document.getElementById('dog-age-label');
+    if(el) el.textContent='🎂 '+labels[selectedDogAge];
+    const note=document.getElementById('senior-note');
+    if(note) note.textContent=selectedDogAge==='senior'?'🌷 Заботимся о нашей мудрой пожилой таксе особенно бережно.':'';
+  }
+  function updateWallet(){ const el=document.getElementById('taxotones'); if(el) el.textContent=taxotones; const shop=document.getElementById('shop-wallet'); if(shop) shop.textContent=taxotones; updateShopInventory(); }
+  function reward(amount, reason){ taxotones+=amount; updateWallet(); showToast('+'+amount+' ТаксоТонов! '+reason+' 💰'); saveGame(); }
+  const shopItems={
+    bones:{name:'Набор косточек',emoji:'🦴',price:4,unique:false},
+    collar:{name:'Голубо-розовый зимний ошейник со снежинкой и косточкой',emoji:'❄️',price:10,unique:true},
+    costume:{name:'Нежно-жёлтый костюмчик',emoji:'💛',price:20,unique:true},
+    fetch:{name:'Игрушка для апорта',emoji:'🧸',price:5,unique:false},
+    winterSet:{name:'Зимняя амуниция',emoji:'❄️',price:12,unique:true},
+    snowDecor:{name:'Зимние украшения',emoji:'✨',price:6,unique:true},
+    pinkCostume:{name:'Нежно-розовый зимний костюмчик',emoji:'🎀',price:20,unique:true}
+  };
+  function updateShopInventory(){
+    const el=document.getElementById('shop-inventory');
+    if(el) el.textContent=shopInventory.length?'🎒 Куплено: '+shopInventory.map(id=>shopItems[id]?shopItems[id].emoji+' '+shopItems[id].name:id).join(' · '):'🎒 Пока покупок нет.';
+    renderPetInventory();
+  }
+  function renderPetInventory(){
+    const box=document.getElementById('pet-inventory-items'); if(!box)return;
+    const counts={}; shopInventory.forEach(id=>{counts[id]=(counts[id]||0)+1;});
+    const rows=Object.keys(shopItems).filter(id=>counts[id]).map(id=>({id,item:shopItems[id],count:counts[id]}));
+    box.innerHTML='';
+    if(!rows.length && !toyCollection.length){box.textContent='Пока пусто — загляни в магазин! 💗';return;}
+    rows.forEach(({id,item,count})=>{const el=document.createElement('span');el.className='care-note';el.textContent=item.emoji+' '+item.name+(count>1?' ×'+count:'');box.appendChild(el); if(id==='costume'){const b=document.createElement('button');b.textContent=costumeOn?'💛 Снять костюм':'👗 Надеть костюм';b.onclick=toggleCostume;box.appendChild(b);}
+      if(id==='pinkCostume'){const b=document.createElement('button');b.textContent='🎀 Надеть / снять розовый костюм';b.onclick=togglePinkCostume;box.appendChild(b);}
+      if(id==='collar'){const b=document.createElement('button');b.textContent='🎀 Выбрать ошейник';b.onclick=openCollarChooser;box.appendChild(b);}
+      if(id==='winterSet'){['acc-snow-hat','acc-winter-scarf','acc-winter-boots'].forEach((acc)=>{const b=document.createElement('button');b.textContent=({ 'acc-snow-hat':'❄️ Шапочка','acc-winter-scarf':'🧣 Шарфик','acc-winter-boots':'🐾 Сапожки'})[acc];b.onclick=()=>{const el=document.getElementById(acc);el.style.display=el.style.display==='block'?'none':'block';saveGame();};box.appendChild(b);});}
+      if(id==='snowDecor'){const b=document.createElement('button');b.textContent='✨ Показать ёлочку';b.onclick=()=>{document.getElementById('winter-tree').style.display='block';setScene('winter',document.querySelector('[onclick*="setScene(\'winter\'"]'));};box.appendChild(b);}
+    });
+    toyCollection.forEach(name=>{const el=document.createElement('span');el.className='care-note';el.textContent='🧸 '+name;box.appendChild(el);});
+  }
+  function buyShopItem(id){
+    const item=shopItems[id]; if(!item)return;
+    if(item.unique&&shopInventory.includes(id)){showToast('У тебя уже есть: '+item.name+'! 💗');return;}
+    if(taxotones<item.price){showToast('Не хватает ТаксоТонов! Нужно ещё '+(item.price-taxotones)+' 💰');return;}
+    taxotones-=item.price; shopInventory.push(id);
+    if(id==='fetch'&&!toyCollection.includes('Игрушка для апорта'))toyCollection.push('Игрушка для апорта');
+    if(id==='winterSet'){document.getElementById('acc-snow-hat').style.display='block';document.getElementById('acc-winter-scarf').style.display='block';document.getElementById('acc-winter-boots').style.display='block';}
+    if(id==='snowDecor'){document.getElementById('winter-tree').style.display='block';}
+    if(id==='collar'){collarOn=true; collarStyle='pink'; updateCollarGraphic();}
+    updateWallet(); renderPetInventory(); showToast(item.emoji+' Покупка: '+item.name+'!'); saveGame();
+  }
+  function saveGame(){
+    try {
+      const state={name:currentDogName,gender:selectedDogGender,age:selectedDogAge,fur:selectedFurColor,type:selectedFurType,pets,hunger,happy,energy,cleanliness,taxotones,shopInventory,personality,musicOn,collarOn,collarStyle,toyCollection,costumeOn,pinkCostumeOn:document.getElementById('acc-pink-suit')?.style.display==='block',winterHatOn:document.getElementById('acc-snow-hat')?.style.display==='block',winterScarfOn:document.getElementById('acc-winter-scarf')?.style.display==='block',winterBootsOn:document.getElementById('acc-winter-boots')?.style.display==='block',photoAlbum,birthdayCount,createdAt:savedCreatedAt};
+      localStorage.setItem('milyaTaksaTamagochiSave',JSON.stringify(state));
+      const status=document.getElementById('save-status'); if(status) status.textContent='Автосохранение включено · сохранено 💾';
+    } catch(e) { const status=document.getElementById('save-status'); if(status) status.textContent='Не удалось сохранить в этом браузере.'; }
+  }
+  function loadGame(){
+    try {
+      const raw=localStorage.getItem('milyaTaksaTamagochiSave'); if(!raw) return false;
+      const d=JSON.parse(raw); if(!d || !d.name) return false;
+      currentDogName=d.name; selectedDogGender=d.gender||'female'; selectedDogAge=d.age||'puppy'; selectedFurColor=d.fur||'chocolate'; selectedFurType=d.type||'smooth';
+      pets=d.pets||0; hunger=d.hunger??85; happy=d.happy??95; energy=d.energy??90; cleanliness=d.cleanliness??65;
+      taxotones=d.taxotones??20; shopInventory=Array.isArray(d.shopInventory)?d.shopInventory:[]; personality=d.personality||'Ласковый'; musicOn=!!d.musicOn; collarOn=d.collarOn!==false; collarStyle=d.collarStyle|| (shopInventory.includes('collar')?'pink':'red'); costumeOn=!!d.costumeOn; toyCollection=Array.isArray(d.toyCollection)?d.toyCollection:toyCollection; photoAlbum=d.photoAlbum||[]; birthdayCount=d.birthdayCount||0; savedCreatedAt=d.createdAt||Date.now();
+      document.getElementById('dog-name-input').value=currentDogName;
+      document.querySelectorAll('.dog-gender').forEach(b=>b.classList.toggle('selected',b.dataset.gender===selectedDogGender));
+      document.querySelectorAll('.fur-color').forEach(b=>b.classList.toggle('selected',b.dataset.color===selectedFurColor));
+      document.querySelectorAll('.fur-type').forEach(b=>b.classList.toggle('selected',b.dataset.type===selectedFurType));
+      document.querySelectorAll('.dog-age').forEach(b=>b.classList.toggle('selected',b.dataset.age===selectedDogAge));
+      applyDogAppearance();
+      document.getElementById('dog-name-label').textContent=currentDogName; document.getElementById('commands-heading').textContent='🎓 Все команды '+currentDogName; document.getElementById('care-heading').textContent='🛁 Уход за питомцем: '+currentDogName;
+      document.getElementById('dog-name-tag').textContent=currentDogName.slice(0,8); document.getElementById('collar-name').textContent=currentDogName.slice(0,8);
+      updateCollarGraphic(); document.getElementById('acc-suit').style.display=(costumeOn&&shopInventory.includes('costume'))?'block':'none';
+      if(d.pinkCostumeOn&&shopInventory.includes('pinkCostume'))document.getElementById('acc-pink-suit').style.display='block';
+      if(d.winterHatOn&&shopInventory.includes('winterSet'))document.getElementById('acc-snow-hat').style.display='block';
+      if(d.winterScarfOn&&shopInventory.includes('winterSet'))document.getElementById('acc-winter-scarf').style.display='block';
+      if(d.winterBootsOn&&shopInventory.includes('winterSet'))document.getElementById('acc-winter-boots').style.display='block';
+      document.getElementById('name-screen').style.display='none';
+      document.getElementById('personality-label').textContent=personality; updateAgeLabel(); updateWallet(); updateBars(); updateCleanStatus(cleanliness+'%');
+      renderPetInventory(); return true;
+    } catch(e){ return false; }
+  }
+  function newGame(){ if(!confirm('Начать новую игру? Старое сохранение будет заменено.')) return; localStorage.removeItem('milyaTaksaTamagochiSave'); location.reload(); }
+  function updateCollarGraphic(){
+    const root=document.getElementById('dog-collar');
+    const red=document.getElementById('dog-collar-red');
+    const pink=document.getElementById('dog-collar-pink');
+    if(root) root.style.display=collarOn?'':'none';
+    if(red) red.style.display=collarStyle==='red'?'':'none';
+    if(pink) pink.style.display=collarStyle==='pink'?'':'none';
+  }
+  function openCollarChooser(){
+    const owned=shopInventory.includes('collar');
+    const pinkButton=document.getElementById('pink-collar-choice');
+    const lockNote=document.getElementById('pink-collar-lock');
+    if(pinkButton){pinkButton.disabled=!owned; pinkButton.style.opacity=owned?'1':'.48'; pinkButton.style.cursor=owned?'pointer':'not-allowed';}
+    if(lockNote) lockNote.style.display=owned?'none':'block';
+    const layer=document.getElementById('collar-choice-layer');
+    if(layer) layer.style.display='flex';
+  }
+  function closeCollarChooser(){const layer=document.getElementById('collar-choice-layer');if(layer)layer.style.display='none';}
+  function equipCollar(style){
+    if(style==='pink'&&!shopInventory.includes('collar')){showToast('Сначала купи голубо-розовый ошейник в магазине! ❄️');return;}
+    collarStyle=style; collarOn=true; updateCollarGraphic(); closeCollarChooser();
+    showToast(style==='pink'?'🩵🎀 Голубо-розовый снежный ошейник надет!':'❤️ Красный ошейник надет!'); saveGame();
+  }
+  function removeCollar(){collarOn=false;updateCollarGraphic();closeCollarChooser();showToast('Ошейник снят.');saveGame();}
+  function decorateRoom(color){ const colors={pink:'linear-gradient(180deg,#ffe4ef 0 62%,#f7d8e6 62%)',blue:'linear-gradient(180deg,#dff4ff 0 62%,#c9e8f5 62%)',cream:'linear-gradient(180deg,#fff5df 0 62%,#eadfc9 62%)'}; stage.style.background=colors[color]; document.getElementById('fireplace').style.display='none'; reward(1,'За уютную комнатку!'); }
+  function goWalk(place){ if(isSleeping){showToast('Сначала пусть '+currentDogName+' проснётся.');return;} if(energy<8){showToast(currentDogName+' устала — сначала отдохнём.');return;} const scenes={park:'day',forest:'winter',beach:'beach',garden:'sunset'}; const names={park:'парк',forest:'лес',beach:'пляж',garden:'сад'}; const buttons=[...document.querySelectorAll('button[onclick^="setScene"]')]; const target=scenes[place]; const b=buttons.find(x=>x.getAttribute('onclick').includes("'"+target+"'")); if(b)setScene(target,b); energy=Math.max(0,energy-8); happy=Math.min(100,happy+12); updateBars(); showToast('🚶 '+currentDogName+' гуляет: '+names[place]+'!'); reward(2,'За прогулку!'); }
+  function visitVet(){ const state=hunger<30||energy<25?'Нужно покушать или отдохнуть.':'Всё отлично! Игровой осмотр пройден.'; showToast('🩺 Осмотр '+currentDogName+': '+state); if(hunger>=30&&energy>=25) reward(1,'За спокойный осмотр!'); }
+  function showToys(){ renderPetInventory(); showToast('🧸 Коллекция: '+toyCollection.join(' · ')); }
+  function savePhotoMemory(){ const entry=new Date().toLocaleString('ru-RU')+' — '+currentDogName+' в игре'; photoAlbum.push(entry); showToast('📸 Запись добавлена в фотоальбом! Всего: '+photoAlbum.length); saveGame(); }
+  function birthdayParty(){ birthdayCount++; happy=Math.min(100,happy+20); updateBars(); showToast('🎂 Ура! Праздник '+currentDogName+'! Торт, шарики и обнимашки!'); reward(5,'Подарок на день рождения!'); }
+  function choosePersonality(value){ personality=value; document.getElementById('personality-label').textContent=value; showToast('Характер выбран: '+value+' 💗'); saveGame(); }
+  let musicLoopTimer = null;
+  function toggleMusic(){
+    musicOn=!musicOn;
+    if(musicOn){
+      try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){}
+      playTune();
+      if(musicLoopTimer) clearInterval(musicLoopTimer);
+      musicLoopTimer=setInterval(()=>{ if(musicOn) playTune(); }, 2150);
+      showToast('🎵 Музыка играет! Нажми ещё раз, чтобы выключить.');
+    } else {
+      if(musicLoopTimer){ clearInterval(musicLoopTimer); musicLoopTimer=null; }
+      showToast('🔇 Музыка выключена.');
+    }
+    saveGame();
+  }
+  function playTune(){
+    if(!musicOn)return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      const notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46];
+      const start=audioCtx.currentTime;
+      notes.forEach((f,i)=>{
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(.0001,start+i*.24);
+        g.gain.exponentialRampToValueAtTime(.025,start+i*.24+.04);
+        g.gain.exponentialRampToValueAtTime(.0001,start+i*.24+.22);
+        o.start(start+i*.24); o.stop(start+i*.24+.23);
+      });
+    }catch(e){}
+  }
+  let miniGame={type:'',answer:'',picked:[],step:0};
+  function startMiniGame(type){
+    const layer=document.getElementById('mini-game-layer'),title=document.getElementById('mini-game-title'),q=document.getElementById('mini-game-question'),opts=document.getElementById('mini-game-options'),feedback=document.getElementById('mini-game-feedback'); opts.innerHTML='';feedback.textContent='';miniGame.type=type;miniGame.picked=[];miniGame.step=0;
+    if(type==='pairs'){
+      title.textContent='🧩 Найди пару'; q.textContent='Нажми на две одинаковые картинки!';
+      ['🐾','🎀','🐶','🐾','🌸','🎀'].forEach((symbol,i)=>{const b=document.createElement('button');b.textContent=symbol;b.dataset.symbol=symbol;b.dataset.index=i;b.onclick=()=>pickPair(b);opts.appendChild(b);});
+    } else if(type==='color'){
+      title.textContent='🎨 Подбери цвет'; q.textContent='Какой цвет больше всего похож на травку?';
+      ['🌸 Розовый','🌿 Зелёный','🌊 Голубой'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{const ok=c.startsWith('🌿');document.getElementById('mini-game-feedback').textContent=ok?'Верно! Трава зелёная! 🌿':'Попробуй ещё разок!';if(ok)miniGameWin();};opts.appendChild(b);});
+    } else {
+      title.textContent='🖼️ Собери картинку'; q.textContent='Нажимай части по порядку: сначала такса, потом бантик, потом сердечко!';
+      ['🎀','🐶','💗'].forEach(symbol=>{const b=document.createElement('button');b.textContent=symbol;b.onclick=()=>pickPictureTile(symbol,b);opts.appendChild(b);});
+    }
+    layer.style.display='flex';
+  }
+  function pickPair(button){
+    if(button.disabled)return; button.disabled=true; miniGame.picked.push(button);
+    if(miniGame.picked.length===2){const [a,b]=miniGame.picked;if(a.dataset.symbol===b.dataset.symbol){document.getElementById('mini-game-feedback').textContent='Нашли одинаковые картинки! Ура! 💗';miniGameWin();}else{document.getElementById('mini-game-feedback').textContent='Это разные картинки. Попробуй ещё раз!';setTimeout(()=>{a.disabled=false;b.disabled=false;},650);}miniGame.picked=[];}
+  }
+  function pickPictureTile(symbol,button){
+    const sequence=['🐶','🎀','💗']; if(symbol===sequence[miniGame.step]){button.disabled=true;miniGame.step++;document.getElementById('mini-game-feedback').textContent='Правильно! '+miniGame.step+'/3';if(miniGame.step===3){document.getElementById('mini-game-feedback').textContent='Картинка собрана! Получилась милая такса! 🐶🎀💗';miniGameWin();}}else{document.getElementById('mini-game-feedback').textContent='Эта часть будет следующей позже. Попробуй другую!';}
+  }
+  function miniGameWin(){happy=Math.min(100,happy+8);updateBars();reward(3,'За мини-игру!');}
+  function closeMiniGame(){document.getElementById('mini-game-layer').style.display='none';}
+  // Автосохранение после важных действий и загрузка прежнего питомца
+  const _updateBars=updateBars;
+  updateBars=function(){_updateBars();saveGame();};
+  window.addEventListener('beforeunload',saveGame);
+  if(!loadGame()) { updateAgeLabel(); updateWallet(); }
+
+</script>
+</body>
+</html>
